@@ -1,1 +1,28 @@
+name: Build PSP game
 
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: pspdev/pspdev:latest
+    steps:
+      - name: Install packaging tools
+        run: apk add --no-cache xorriso python3 git
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compile (EBOOT.PBP + PRX)
+        run: make
+
+      - name: Package ISO + EBOOT
+        run: sh tools/build_iso.sh
+
+      - name: Upload playable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: LegendsOfTheLostKingdom-PSP
+          path: dist/
